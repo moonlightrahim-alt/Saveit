@@ -20,8 +20,14 @@ label{display:block;font-size:10px;letter-spacing:1.5px;font-weight:800;color:#b
 .inputrow{display:flex;gap:8px;background:#080b12;border:1px solid #263b59;border-radius:12px;padding:7px}
 input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:11px;font:14px "DM Sans",sans-serif}input::placeholder{color:#777780}
 .paste{background:#17253a;color:#ddd;border:1px solid #263b59;border-radius:9px;padding:0 14px;font-weight:700;cursor:pointer}
+.preview-screen{position:relative;margin-top:14px;overflow:hidden;border:1px solid #263b59;border-radius:14px;background:#05070b;aspect-ratio:16/9;display:grid;place-items:center}
+.preview-screen[hidden]{display:none}.preview-screen video{display:block;width:100%;height:100%;max-height:440px;object-fit:contain;background:#05070b}
+.preview-placeholder{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,#14243b 0%,#070a10 70%)}
+.preview-screen:not(.loading) .preview-placeholder{display:none}
+.play-symbol{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:var(--blue);box-shadow:0 0 35px #3b82f677;color:white;font-size:26px;padding-left:4px}
+.preview-label{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#a9bbd4;font-size:11px;letter-spacing:1px}
 .download{width:100%;margin-top:11px;background:var(--blue);color:#fff;border:0;border-radius:11px;padding:16px;font:800 14px "DM Sans",sans-serif;cursor:pointer}
-.download:disabled{opacity:.55;cursor:wait}.hint{font-size:11px;color:#81818a;line-height:1.6;margin:12px 2px 0}
+.download:disabled{opacity:.45;cursor:not-allowed}.hint{font-size:11px;color:#81818a;line-height:1.6;margin:12px 2px 0}
 .status{display:none;margin-top:13px;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}.status.show{display:block}.status.error{background:#2a1717;color:#ffc5c5}.status.info{background:#101f36;color:#b8d5ff}.status.success{background:#14251a;color:#bdecc8}
 .platforms{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:27px}.platform{font-size:11px;color:#d0d0d5;border:1px solid #1d2d43;border-radius:30px;padding:9px 13px}
 .features{max-width:850px;margin:80px auto 0}.features h2{text-align:center;font-size:25px;letter-spacing:-1px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.card{background:#0e1520;border:1px solid var(--line);border-radius:15px;padding:19px}.card b{font-size:14px}.card p{font-size:12px;line-height:1.65;color:var(--muted);margin-bottom:0}
@@ -34,21 +40,25 @@ footer{border-top:1px solid #1d2a3b;margin-top:70px;padding-top:20px;display:fle
 <header class="top"><div class="brand"><span class="mark">S</span>SaveIt</div><span class="free">FREE · NO ACCOUNT</span></header>
 <section class="hero">
 <div class="eyebrow">YOUR VIDEOS. YOUR CHOICE.</div>
-<h1>Paste. Save.<br><span class="accent">That's SaveIt.</span></h1>
-<p class="sub">A simple way to save videos you created or have permission to download. No sign-up, no unnecessary steps.</p>
+<h1>Paste. Play.<br><span class="accent">Then SaveIt.</span></h1>
+<p class="sub">Paste a video link and its preview appears automatically. Play it first, then save it when you're ready.</p>
 <div class="panel">
 <label for="video-url">PASTE VIDEO LINK</label>
 <div class="inputrow"><input id="video-url" type="url" placeholder="https://…" autocomplete="url"><button class="paste" id="paste" type="button">Paste</button></div>
-<button class="download" id="download" type="button">Save to Photos&nbsp; ↗</button>
-<p class="hint">On iPhone, choose Save Video in the share sheet to add it to Photos. Other browsers download normally. Only save videos you own or have permission to download.</p>
+<div class="preview-screen" id="preview-screen" hidden>
+  <video id="video-preview" controls playsinline preload="metadata"></video>
+  <div class="preview-placeholder"><span class="play-symbol">▶</span><span class="preview-label">YOUR VIDEO PREVIEW</span></div>
+</div>
+<button class="download" id="download" type="button" disabled>Save to Photos&nbsp; ↗</button>
+<p class="hint">The preview loads automatically after you paste a link. On iPhone, choose Save Video in the share sheet to add it to Photos. Only save videos you own or have permission to download.</p>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </div>
 <div class="platforms"><span class="platform">Instagram</span><span class="platform">TikTok</span><span class="platform">Pinterest</span><span class="platform">Facebook</span><span class="platform">X</span></div>
 </section>
 <section class="features"><h2>Made to stay simple.</h2><div class="cards">
-<article class="card"><b>One link. One button.</b><p>Paste a supported link and send the video to Photos on compatible iPhones, or download it normally.</p></article>
+<article class="card"><b>Preview before saving.</b><p>Play your video on the page before choosing to save it.</p></article>
 <article class="card"><b>No account required.</b><p>Open the site and use it. No profile, password or registration process.</p></article>
-<article class="card"><b>Respect creators.</b><p>Save your own videos or content you have permission to download, preserving creator rights and attribution.</p></article>
+<article class="card"><b>Respect creators.</b><p>Save your own videos or content you have permission to download.</p></article>
 </div></section>
 <p class="disclaimer">SaveIt is independent and is not affiliated with Instagram, TikTok, Pinterest, Facebook or X. Platform names identify possible link sources only. Only download content you have permission to save.</p>
 <footer><span>© <span id="year"></span> SaveIt</span><span>Free to use · No account required</span></footer>

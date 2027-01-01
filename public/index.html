@@ -11,7 +11,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:"DM Sans",system-ui,sans-serif}
 main{max-width:1000px;margin:auto;padding:24px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center}
 .brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;letter-spacing:-1px}.mark{height:34px;width:34px;border-radius:11px;background:var(--blue);color:#fff;display:grid;place-items:center}
-.free{font-size:11px;color:#8db8ff;border:1px solid #244879;border-radius:30px;padding:8px 12px}
+.header-actions{display:flex;align-items:center;gap:9px}.share-site{background:#101d30;color:#cfe2ff;border:1px solid #28466d;border-radius:30px;padding:8px 13px;font:700 11px "DM Sans",sans-serif;cursor:pointer}.free{font-size:11px;color:#8db8ff;border:1px solid #244879;border-radius:30px;padding:8px 12px}
 .hero{text-align:center;padding:78px 0 42px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--blue)}
 h1{font-size:clamp(43px,7vw,72px);line-height:1;letter-spacing:-3.8px;margin:18px 0}.accent{color:var(--blue)}
 .sub{color:var(--muted);font-size:15px;line-height:1.7;max-width:560px;margin:auto}
@@ -37,7 +37,7 @@ footer{border-top:1px solid #1d2a3b;margin-top:70px;padding-top:20px;display:fle
 </style>
 </head>
 <body><main>
-<header class="top"><div class="brand"><span class="mark">S</span>SaveIt</div><span class="free">FREE · NO ACCOUNT</span></header>
+<header class="top"><div class="brand"><span class="mark">S</span>SaveIt</div><div class="header-actions"><button class="share-site" id="share-site" type="button" aria-label="Share SaveIt">Share ↗</button><span class="free">FREE · NO ACCOUNT</span></div></header>
 <section class="hero">
 <div class="eyebrow">YOUR VIDEOS. YOUR CHOICE.</div>
 <h1>Paste. Preview.<br><span class="accent">Save.</span></h1>

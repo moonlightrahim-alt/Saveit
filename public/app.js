@@ -1,8 +1,23 @@
 const API_BASE="https://saveit-ivx2.onrender.com";
-const input=document.querySelector("#video-url"),button=document.querySelector("#download"),paste=document.querySelector("#paste"),statusBox=document.querySelector("#status");
+const input=document.querySelector("#video-url"),button=document.querySelector("#download"),paste=document.querySelector("#paste"),statusBox=document.querySelector("#status"),shareSite=document.querySelector("#share-site");
 const previewScreen=document.querySelector("#preview-screen"),video=document.querySelector("#video-preview");
 let currentVideo=null,previewTimer=null,requestNumber=0;
 document.querySelector("#year").textContent=new Date().getFullYear();
+
+shareSite.addEventListener("click",async()=>{
+  const shareData={title:"SaveIt — Paste. Preview. Save.",text:"Save videos simply with SaveIt. Paste a link, preview your video, and save it.",url:window.location.href};
+  try{
+    if(navigator.share){await navigator.share(shareData);}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(shareData.url);
+      show("SaveIt link copied. Share it with your friends!","success");
+    }else{
+      window.prompt("Copy this link to share SaveIt:",shareData.url);
+    }
+  }catch(error){
+    if(error&&error.name!=="AbortError")show("Couldn't open sharing. You can copy the website link from your browser.","error");
+  }
+});
 
 function show(message,type="info"){
   statusBox.textContent=message;

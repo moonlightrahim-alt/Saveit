@@ -9,7 +9,7 @@ import path from "node:path";
 const PORT = Number(process.env.PORT || 8787);
 const YTDLP = process.env.YTDLP || "yt-dlp";
 const PUBLIC = path.join(import.meta.dirname, "..", "public");
-const HOSTS = ["instagram.com", "tiktok.com", "youtube.com", "youtu.be", "facebook.com", "fb.watch", "x.com", "twitter.com"];
+const HOSTS = ["instagram.com", "tiktok.com", "pinterest.com", "pin.it", "facebook.com", "fb.watch", "x.com", "twitter.com"];
 const MAX_JOBS = 3, TTL = 10 * 60_000;
 const files = new Map(), hits = new Map();
 let jobs = 0;
@@ -27,8 +27,7 @@ function validate(raw) {
 function download(url, dir) {
   const clean = "[format_note!*=?watermarked]";
   const args = ["--ignore-config", "--no-playlist", "--no-progress", "--use-extractors", "default,-generic",
-    "--js-runtimes", "node", "--extractor-args", "youtube:formats=missing_pot",
-    "--max-filesize", "300M", "--match-filters", "!is_live & duration<=?1800",
+    "--js-runtimes", "node", "--max-filesize", "300M", "--match-filters", "!is_live & duration<=?1800",
     "-f", `bv*${clean}+ba/b${clean}`, "-S", "res:1080,vcodec:h264,ext", "--merge-output-format", "mp4",
     "-o", path.join(dir, "%(title).60B [%(id)s].%(ext)s"), "--", url];
   return new Promise((resolve, reject) => {
@@ -60,7 +59,7 @@ async function resolve(req, res) {
   for await (const c of req) { body += c; if (body.length > 8000) return send(res, 413, { error: "Request too large." }); }
   let url;
   try { url = validate(JSON.parse(body).url); } catch {}
-  if (!url) return send(res, 400, { error: "Enter a valid HTTPS link from Instagram, TikTok, YouTube, Facebook or X." });
+  if (!url) return send(res, 400, { error: "Enter a valid HTTPS link from Instagram, TikTok, Pinterest, Facebook or X." });
   if (limited(req)) return send(res, 429, { error: "Too many requests. Wait a minute and try again." });
   if (jobs >= MAX_JOBS) return send(res, 503, { error: "The server is busy. Try again shortly." });
   jobs++;

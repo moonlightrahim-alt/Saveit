@@ -8,8 +8,6 @@ import path from "node:path";
 
 const PORT = Number(process.env.PORT || 8787);
 const YTDLP = process.env.YTDLP || "yt-dlp";
-// Exact origin of the deployed frontend, e.g. https://saveit.pages.dev — set as an env var on the host.
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
 const PUBLIC = path.join(import.meta.dirname, "..", "public");
 const HOSTS = ["instagram.com", "tiktok.com", "youtube.com", "youtu.be", "facebook.com", "fb.watch", "x.com", "twitter.com"];
 const MAX_JOBS = 3, TTL = 10 * 60_000;
@@ -90,10 +88,8 @@ http.createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader("X-Frame-Options", "DENY");
-    if (ALLOWED_ORIGIN && req.headers.origin === ALLOWED_ORIGIN) {
-      res.setHeader("Access-Control-Allow-Origin", ALLOWED_ORIGIN);
-      res.setHeader("Vary", "Origin");
-    }
+    // Public, no-login API: any site may call it, so reflect whatever origin asked.
+    if (req.headers.origin) res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     if (req.method === "OPTIONS") {
       res.setHeader("Access-Control-Allow-Methods", "POST, GET");
       res.setHeader("Access-Control-Allow-Headers", "Content-Type");

@@ -109,7 +109,7 @@ http.createServer(async (req, res) => {
       const range = req.headers.range;
       if (req.method === "HEAD") { res.writeHead(200, { ...headers, "Content-Length": size }); return res.end(); }
       if (range) {
-        const match = /^bytes=(\\d*)-(\\d*)$/.exec(range);
+        const match = /^bytes=(\d*)-(\d*)$/.exec(range);
         if (!match || (!match[1] && !match[2])) {
           res.writeHead(416, { ...headers, "Content-Range": `bytes */${size}` }); return res.end();
         }

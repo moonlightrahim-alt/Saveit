@@ -74,7 +74,7 @@ async function resolve(req, res) {
     const id = randomUUID();
     files.set(id, { path: path.join(dir, name), name, dir });
     setTimeout(() => { files.delete(id); rm(dir, { recursive: true, force: true }); }, TTL).unref();
-    send(res, 200, { downloadUrl: `/api/file/${id}`, filename: name });
+    send(res, 200, { downloadUrl: `/api/file/${id}`, previewUrl: `/api/preview/${id}`, filename: name });
   } catch (e) {
     console.error("Download failed:", e.message);
     if (dir) rm(dir, { recursive: true, force: true });
@@ -99,6 +99,32 @@ http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && route === "/api/resolve") return await resolve(req, res);
     if (req.method === "GET" && route === "/api/health") return send(res, 200, { ok: true });
+    const preview = (req.method === "GET" || req.method === "HEAD") && route.startsWith("/api/preview/") && files.get(route.slice(13));
+    if (preview) {
+      const { size } = await stat(preview.path);
+      const ext = path.extname(preview.name).toLowerCase();
+      const types = { ".mp4": "video/mp4", ".m4v": "video/mp4", ".webm": "video/webm", ".mov": "video/quicktime", ".mkv": "video/x-matroska" };
+      const headers = { "Content-Type": types[ext] || "application/octet-stream", "Accept-Ranges": "bytes",
+        "Content-Disposition": "inline", "Cache-Control": "no-store" };
+      const range = req.headers.range;
+      if (req.method === "HEAD") { res.writeHead(200, { ...headers, "Content-Length": size }); return res.end(); }
+      if (range) {
+        const match = /^bytes=(\\d*)-(\\d*)$/.exec(range);
+        if (!match || (!match[1] && !match[2])) {
+          res.writeHead(416, { ...headers, "Content-Range": `bytes */${size}` }); return res.end();
+        }
+        let start, end;
+        if (!match[1]) { const suffix = Number(match[2]); start = Math.max(0, size - suffix); end = size - 1; }
+        else { start = Number(match[1]); end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1; }
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) {
+          res.writeHead(416, { ...headers, "Content-Range": `bytes */${size}` }); return res.end();
+        }
+        res.writeHead(206, { ...headers, "Content-Length": end - start + 1, "Content-Range": `bytes ${start}-${end}/${size}` });
+        return createReadStream(preview.path, { start, end }).on("error", () => res.destroy()).pipe(res);
+      }
+      res.writeHead(200, { ...headers, "Content-Length": size });
+      return createReadStream(preview.path).on("error", () => res.destroy()).pipe(res);
+    }
     const f = req.method === "GET" && route.startsWith("/api/file/") && files.get(route.slice(10));
     if (f) {
       const { size } = await stat(f.path);

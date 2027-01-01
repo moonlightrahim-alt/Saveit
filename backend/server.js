@@ -27,7 +27,7 @@ function validate(raw) {
 function download(url, dir) {
   const clean = "[format_note!*=?watermarked]";
   const args = ["--ignore-config", "--no-playlist", "--no-progress", "--use-extractors", "default,-generic",
-    "--js-runtimes", "node", "--extractor-args", "youtube:player_client=android,ios,web_safari",
+    "--js-runtimes", "node", "--extractor-args", "youtube:formats=missing_pot",
     "--max-filesize", "300M", "--match-filters", "!is_live & duration<=?1800",
     "-f", `bv*${clean}+ba/b${clean}`, "-S", "res:1080,vcodec:h264,ext", "--merge-output-format", "mp4",
     "-o", path.join(dir, "%(title).60B [%(id)s].%(ext)s"), "--", url];

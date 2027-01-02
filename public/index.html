@@ -34,6 +34,21 @@ input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;p
 .disclaimer{max-width:740px;margin:32px auto 0;text-align:center;color:#85858d;font-size:11px;line-height:1.7}
 footer{border-top:1px solid #1d2a3b;margin-top:70px;padding-top:20px;display:flex;justify-content:space-between;color:#777780;font-size:10px}
 @media(max-width:620px){main{padding:18px 15px 40px}.hero{padding-top:65px}h1{letter-spacing:-2px}.panel{padding:12px}.cards{grid-template-columns:1fr}.features{margin-top:60px}footer{gap:10px;flex-direction:column}.platforms{gap:7px}}
+
+.creator-wrap{position:fixed;right:18px;bottom:18px;z-index:50}
+.creator-button{display:flex;align-items:center;gap:10px;background:#17191f;border:1px solid #30343e;border-radius:999px;padding:8px 13px 8px 8px;color:#e8eaf0;font:600 13px "DM Sans",sans-serif;box-shadow:0 8px 30px #0009;cursor:pointer;transition:border-color .2s,transform .2s}
+.creator-button:hover{border-color:#3b82f6;transform:translateY(-1px)}
+.creator-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#3b82f6,#172c4b);border:1px solid #609cff;color:#fff;font-weight:800;font-size:11px;letter-spacing:.3px}
+.creator-button .creator-name{color:#8db8ff;font-weight:800}
+.creator-chevron{color:#9ca3af;font-size:12px;margin-left:2px;transition:transform .2s}
+.creator-wrap.open .creator-chevron{transform:rotate(180deg)}
+.creator-card{display:none;position:absolute;right:0;bottom:56px;width:min(290px,calc(100vw - 36px));padding:17px;background:#11151d;border:1px solid #2a3b55;border-radius:16px;box-shadow:0 16px 45px #000b}
+.creator-wrap.open .creator-card{display:block}
+.creator-card strong{display:block;color:#f7f7f5;font-size:14px;margin-bottom:4px}
+.creator-card p{margin:0;color:#a2aab8;font-size:12px;line-height:1.6}
+.creator-kicker{display:block;color:#78aaff;font-size:9px;font-weight:800;letter-spacing:1.5px;margin-bottom:9px}
+@media(max-width:620px){.creator-wrap{right:12px;bottom:12px}.creator-button{font-size:12px}}
+
 </style>
 </head>
 <body><main>
@@ -62,6 +77,33 @@ footer{border-top:1px solid #1d2a3b;margin-top:70px;padding-top:20px;display:fle
 </div></section>
 <p class="disclaimer">SaveIt is independent and is not affiliated with Instagram, TikTok, Pinterest, Facebook or X. Platform names identify possible link sources only. Only download content you have permission to save.</p>
 <footer><span>© <span id="year"></span> SaveIt</span><span>Free to use · No account required</span></footer>
+
+<div class="creator-wrap" id="creator-wrap">
+  <div class="creator-card" id="creator-card" aria-hidden="true">
+    <span class="creator-kicker">THE PERSON BEHIND THE PRODUCT</span>
+    <strong>Moonlight Rahim</strong>
+    <p>Independent creator building simple tools that make everyday digital experiences easier.</p>
+  </div>
+  <button class="creator-button" id="creator-button" type="button" aria-expanded="false" aria-controls="creator-card">
+    <span class="creator-avatar" aria-hidden="true">MR</span>
+    <span>Created by <span class="creator-name">Moonlight</span></span>
+    <span class="creator-chevron" aria-hidden="true">⌃</span>
+  </button>
+</div>
+<script>
+(() => {
+  const wrap = document.getElementById('creator-wrap');
+  const button = document.getElementById('creator-button');
+  const card = document.getElementById('creator-card');
+  if (!wrap || !button || !card) return;
+  button.addEventListener('click', () => {
+    const open = wrap.classList.toggle('open');
+    button.setAttribute('aria-expanded', String(open));
+    card.setAttribute('aria-hidden', String(!open));
+  });
+})();
+</script>
+
 </main>
 <script src="/app.js"></script>
 </body></html>

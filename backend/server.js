@@ -9,7 +9,7 @@ import path from "node:path";
 const PORT = Number(process.env.PORT || 8787);
 const YTDLP = process.env.YTDLP || "yt-dlp";
 const PUBLIC = path.join(import.meta.dirname, "..", "public");
-const HOSTS = ["instagram.com", "tiktok.com", "pinterest.com", "pin.it", "facebook.com", "fb.watch", "x.com", "twitter.com"];
+const HOSTS = ["instagram.com", "tiktok.com", "pinterest.com", "pin.it", "facebook.com", "fb.watch", "x.com", "twitter.com", "snapchat.com"];
 const MAX_JOBS = 3, TTL = 10 * 60_000;
 const files = new Map(), hits = new Map();
 let jobs = 0;
@@ -19,6 +19,19 @@ function validate(raw) {
     const u = new URL(raw);
     const h = u.hostname.toLowerCase();
     if (u.protocol !== "https:" || u.username || u.password || u.port) return null;
+    if (h === "snapchat.com" || h === "www.snapchat.com") {
+      // yt-dlp's Spotlight extractor expects /spotlight/<id>; Snapchat share links
+      // commonly arrive as /@username/spotlight/<id>. Keep /t/<id> short links
+      // intact so yt-dlp can follow Snapchat's own redirect.
+      const spotlight = u.pathname.match(/^\/@[^/]+\/spotlight\/([^/]+)\/?$/i);
+      if (spotlight) {
+        u.hostname = "www.snapchat.com";
+        u.pathname = `/spotlight/${spotlight[1]}`;
+      } else if (!/^\/spotlight\/[^/]+\/?$/i.test(u.pathname) && !/^\/t\/[^/]+\/?$/i.test(u.pathname)) {
+        return null;
+      }
+      return u.href;
+    }
     return HOSTS.some(d => h === d || h.endsWith("." + d)) ? u.href : null;
   } catch { return null; }
 }
@@ -61,7 +74,7 @@ async function resolve(req, res) {
   for await (const c of req) { body += c; if (body.length > 8000) return send(res, 413, { error: "Request too large." }); }
   let url;
   try { url = validate(JSON.parse(body).url); } catch {}
-  if (!url) return send(res, 400, { error: "Enter a valid HTTPS link from Instagram, TikTok, Pinterest, Facebook or X." });
+  if (!url) return send(res, 400, { error: "Enter a valid HTTPS link from Instagram, TikTok, Pinterest, Facebook, X or Snapchat Spotlight." });
   if (limited(req)) return send(res, 429, { error: "Too many requests. Wait a minute and try again." });
   if (jobs >= MAX_JOBS) return send(res, 503, { error: "The server is busy. Try again shortly." });
   jobs++;
